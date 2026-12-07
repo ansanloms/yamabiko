@@ -6,6 +6,10 @@ services:
     ports:
       - 127.0.0.1:${VOICEVOX_PORT:-50021}:50021
     restart: unless-stopped
+    # genkan 経由でブラウザから開くため、既定で拒まれる localhost 以外の Origin を許可する。
+    command:
+      - --allow_origin
+      - https://voicevox.ansanloms.org
     tmpfs:
       - /tmp
     deploy:
