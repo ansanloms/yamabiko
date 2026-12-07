@@ -1,0 +1,41 @@
+name: yamabiko
+
+services:
+  voicevox:
+    image: docker.io/voicevox/voicevox_engine:nvidia-ubuntu22.04-0.26.2
+    ports:
+      - 127.0.0.1:${VOICEVOX_PORT:-50021}:50021
+    restart: unless-stopped
+    tmpfs:
+      - /tmp
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+  whisper:
+    image: docker.io/onerahmet/openai-whisper-asr-webservice:v2.0.1-gpu
+    ports:
+      - 127.0.0.1:${WHISPER_PORT:-9000}:9000
+    restart: unless-stopped
+    environment:
+      ASR_ENGINE: faster_whisper
+      ASR_MODEL: ${WHISPER_MODEL:-turbo}
+      ASR_QUANTIZATION: float16
+      MODEL_IDLE_TIMEOUT: ${WHISPER_IDLE_TIMEOUT:-300}
+    volumes:
+      - type: volume
+        source: whisper-cache
+        target: /root/.cache
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+volumes:
+  whisper-cache:
