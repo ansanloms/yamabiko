@@ -9,7 +9,7 @@ services:
     # genkan 経由でブラウザから開くため、既定で拒まれる localhost 以外の Origin を許可する。
     command:
       - --allow_origin
-      - https://voicevox.ansanloms.org
+      - https://voicevox.ansanloms.dev
     tmpfs:
       - /tmp
     deploy:
